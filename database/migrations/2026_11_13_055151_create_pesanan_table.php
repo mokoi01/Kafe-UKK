@@ -19,10 +19,10 @@ return new class extends Migration
             $table->foreignId('kasir_id')->nullable()->constrained('users');
             $table->enum('status', ['Baru', 'Diproses', 'Selesai', 'Batal'])->default('Baru');
             $table->enum('metode_bayar', ['Tunai', 'QRIS']);
-            $table->decimal('subtotal');
-            $table->decimal('service_charge');
-            $table->decimal('pajak');
-            $table->decimal('total_akhir');
+            $table->decimal('subtotal', 12, 2);
+            $table->decimal('service_charge', 12, 2);
+            $table->decimal('pajak', 12, 2);
+            $table->decimal('total_akhir', 12, 2);
             $table->timestamps();
 });
     }

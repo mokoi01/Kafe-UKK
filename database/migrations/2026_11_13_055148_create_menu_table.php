@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nama_menu');
             $table->string('kategori')->nullable();
             $table->string('gambar')->nullable();
-            $table->decimal('harga_jual');
+            $table->decimal('harga_jual', 12, 2);
             $table->boolean('is_aktif')->default(true);
             $table->timestamps();
         });

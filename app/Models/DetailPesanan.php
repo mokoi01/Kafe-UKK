@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('detail_pesanan')]
-#[Fillable(['pesanan_id', 'menu_id', 'jumlah', 'harga_satuan_snapshot', 'subtotal_item'])]
+#[Fillable(['pesanan_id', 'menu_id', 'jumlah', 'harga_satuan', 'subtotal_item'])]
 class DetailPesanan extends Model
 {
     public $timestamps = false;

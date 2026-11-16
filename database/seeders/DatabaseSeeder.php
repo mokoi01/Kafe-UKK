@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $this->call(StafSeeder::class);
+        $this->call([
+            StafSeeder::class,
+            DataDummySeeder::class
+        ]);
     }
 }

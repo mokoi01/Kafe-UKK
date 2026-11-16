@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('pesanan_id')->constrained('pesanan')->cascadeOnDelete();
             $table->foreignId('menu_id')->constrained('menu');
             $table->unsignedInteger('jumlah');
-            $table->decimal('harga_satuan');
-            $table->decimal('subtotal_item');
+            $table->decimal('harga_satuan', 12, 2);
+            $table->decimal('subtotal_item', 12, 2);
         });
     }
 
