@@ -43,5 +43,38 @@ Alpine.data('pesanan', (data) => ({
     rupiah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); },
 }));
 
+Alpine.data('daftarPelanggan', (passwordSementara, urlReset) => ({
+    urlReset,                    // contoh: http://localhost:8000/kasir/pelanggan
+    konfirmasi: null,            // { id, nama } pelanggan yang akan direset
+    hasil: passwordSementara,    // { nama, password } dari flash session, atau null
+    tersalin: false,
+
+    tanya(id, nama) { this.konfirmasi = { id, nama }; },
+    batal() { this.konfirmasi = null; },
+    selesai() { this.hasil = null; },
+
+    // alamat form dibuat dari pelanggan yang dipilih
+    get aksi() {
+        return this.konfirmasi ? `${this.urlReset}/${this.konfirmasi.id}/reset` : '#';
+    },
+
+    async salin() {
+        try {
+            await navigator.clipboard.writeText(this.hasil.password);
+            this.tersalin = true;
+            setTimeout(() => (this.tersalin = false), 1500);
+        } catch (e) { /* clipboard bisa diblokir di http non-localhost, password tetap terlihat */ }
+    },
+}));
+
+Alpine.data('daftarPesanan', (detail) => ({
+    detail,          // { [id pesanan]: data struk }
+    terbuka: null,   // pesanan yang sedang dibuka di modal
+
+    buka(id) { this.terbuka = this.detail[id] ?? null; },
+    tutup() { this.terbuka = null; },
+    rupiah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

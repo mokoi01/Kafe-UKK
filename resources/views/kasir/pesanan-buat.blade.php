@@ -64,19 +64,29 @@
         <div class="grid grid-cols-3 gap-3">
             <template x-for="menu in menus" :key="menu.id">
                 <button type="button" x-show="tampil(menu)" @click="tambah(menu)" :disabled="!menu.bisa"
-                        :class="menu.bisa ? 'bg-white hover:border-senja/50' : 'bg-[#f0eeeb] text-stone-400 cursor-not-allowed'"
-                        class="text-left flex gap-3 p-4 min-h-[130px] border border-garis rounded-xl">
-                    <span class="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-[#f7eee6] text-senja">
-                        <x-ikon nama="kopi" :ukuran="22" />
-                    </span>
-                    <span>
-                        <span class="block text-sm font-semibold" x-text="menu.nama"></span>
-                        <span class="block text-xs text-redup mt-1" x-text="menu.kategori"></span>
-                        <span class="block text-sm font-semibold mt-3" x-text="rupiah(menu.harga)"></span>
-                        <span x-show="menu.status !== 'Tersedia'" x-text="menu.status"
-                              class="inline-block mt-2 text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-[#eceae8] text-[#6e6a67]"></span>
-                    </span>
-                </button>
+        :class="!menu.bisa
+            ? 'bg-[#f0eeeb] text-stone-400 border-garis cursor-not-allowed'
+            : (keranjang[menu.id] > 0
+                ? 'bg-[#fff4e8] border-senja ring-2 ring-senja/30'
+                : 'bg-white border-garis hover:border-senja/50')"
+        class="relative text-left flex gap-3 p-4 min-h-[130px] border rounded-xl">
+
+    {{-- Lencana jumlah, muncul hanya kalau menu sudah dipilih --}}
+    <span x-show="keranjang[menu.id] > 0" x-text="keranjang[menu.id]"
+          class="absolute top-2 right-2 grid place-items-center min-w-6 h-6 px-1.5 rounded-full bg-senja text-white text-xs font-bold"></span>
+
+    {{-- isi kartu (ikon, nama, kategori, harga, status) biarkan seperti semula --}}
+    <span class="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-[#f7eee6] text-senja">
+        <x-ikon nama="kopi" :ukuran="22" />
+    </span>
+    <span>
+        <span class="block text-sm font-semibold" x-text="menu.nama"></span>
+        <span class="block text-xs text-redup mt-1" x-text="menu.kategori"></span>
+        <span class="block text-sm font-semibold mt-3" x-text="rupiah(menu.harga)"></span>
+        <span x-show="menu.status !== 'Tersedia'" x-text="menu.status"
+              class="inline-block mt-2 text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-[#eceae8] text-[#6e6a67]"></span>
+    </span>
+</button>
             </template>
         </div>
     </section>
