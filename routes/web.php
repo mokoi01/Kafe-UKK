@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PesananController;
 
 Route::redirect('/', '/kasir');
 
@@ -13,5 +14,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
-    Route::get('/', fn () => view('kasir.beranda'))->name('beranda');
+    Route::redirect('/', '/kasir/pesanan/buat')->name('beranda');
+    Route::get('/pesanan/buat', [PesananController::class, 'buat'])->name('pesanan.buat');
+    Route::post('/pesanan', [PesananController::class, 'simpan'])->name('pesanan.simpan');
 });

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('bahan_id')->constrained('bahan');
             $table->date('tanggal');
-            $table->decimal('jumlah');
+            $table->decimal('jumlah', 12, 2);
             $table->string('catatan')->nullable();
             $table->timestamps();
 });
