@@ -16,6 +16,7 @@
         ['Buat Pesanan', 'kasir.pesanan.buat', 'order'],
         ['Daftar Pesanan', 'kasir.pesanan.index', 'list'],
         ['Pelanggan', 'kasir.pelanggan.index', 'users'],
+        ['Ganti Password', 'kasir.password', 'lock'],
     ];
 @endphp
 

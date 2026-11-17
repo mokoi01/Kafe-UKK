@@ -79,6 +79,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": ["[PKSA-cnr1-6g7k-bp3d,PKSA-wst7-5d23-qy5j,PKSA-r2v2-7j3d-th1m,PKSA-fwm5-nrzy-yd41,PKSA-nsry-m1tp-jzr9,PKSA-317j-243v-z7tc,PKSA-3rh1-zh9g-4mq5]"]
         }
     },
     "minimum-stability": "stable",

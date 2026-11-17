@@ -20,6 +20,15 @@
         @case('minus')
             <path d="M5 12h14"/>
             @break
+        @case('lock')
+            <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            @break
+        @case('eye')
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+            @break
+        @case('eye-off')
+            <path d="M9.9 4.2A10.5 10.5 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-2.2 3.2M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 8 10 8a9.8 9.8 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2M3 3l18 18"/>
+            @break
         @default
             <path d="M5 8h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8ZM16 10h2a3 3 0 0 1 0 6h-2M8 2v3M12 2v3"/>
     @endswitch

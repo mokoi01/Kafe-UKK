@@ -23,4 +23,6 @@ Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->grou
     Route::post('/pesanan/{pesanan}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
     Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
     Route::post('/pelanggan/{pelanggan}/reset', [PelangganController::class, 'reset'])->name('pelanggan.reset');
+    Route::get('/password', [AuthController::class, 'tampilGantiPassword'])->name('password');
+    Route::put('/password', [AuthController::class, 'gantiPassword'])->name('password.update');
 });

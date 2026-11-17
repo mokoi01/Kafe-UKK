@@ -43,4 +43,31 @@ class AuthController extends Controller
 
         return redirect()->route('login');
     }
+
+    public function tampilGantiPassword()
+{
+    return view('kasir.ganti-password');
+}
+
+    public function gantiPassword(Request $request)
+{
+    $data = $request->validate(
+        [
+            'password_lama'    => ['required', 'string'],
+            'password_baru'    => ['required', 'string', 'min:8', 'confirmed'],
+        ],
+        [
+            'password_baru.min'       => 'Password baru minimal 8 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]
+    );
+
+    if (! \Hash::check($data['password_lama'], $request->user()->password)) {
+        return back()->withErrors(['password_lama' => 'Password lama tidak sesuai.']);
+    }
+
+    $request->user()->update(['password' => $data['password_baru']]);
+
+    return back()->with('sukses', 'Password berhasil diubah.');
+}
 }

@@ -10,17 +10,12 @@
 </head>
 <body class="min-h-screen bg-[#f3ece5] text-espresso font-sans antialiased grid place-items-center p-5">
     <form method="POST" action="{{ url('/kasir/login') }}"
-          class="w-[420px] bg-white border border-garis rounded-2xl p-9 grid gap-5 shadow-sm">
+          class="w-[420px] bg-white border border-garis rounded-2xl p-9 grid gap-5 shadow-sm h-100">
         @csrf
-
-        <div class="flex items-center justify-center gap-3 text-lg">
-            <span class="grid place-items-center w-9 h-9 rounded-xl bg-[#f4e5d7] text-senja"><x-ikon nama="kopi" /></span>
-            <span>Kedai Kopi <b>Senja</b></span>
-        </div>
 
         <div class="text-center">
             <h1 class="text-2xl font-bold">Selamat datang</h1>
-            <p class="text-redup mt-1.5">Masuk ke sistem operasional kedai.</p>
+            <p class="text-redup mt-1.5">Masuk ke sistem operasional kedai kopi senja</p>
         </div>
 
         @if ($errors->any())
@@ -33,7 +28,7 @@
         @endif
 
         <label class="grid gap-1.5 text-xs font-semibold">Nomor HP
-            <input name="nomor_hp" value="{{ old('nomor_hp') }}" placeholder="08xxxxxxxxxx" autofocus
+            <input name="nomor_hp" value="{{ old('nomor_hp') }}" placeholder="Masukkan nomor HP" autofocus
                    class="h-11 px-3 text-sm font-normal border border-garis rounded-xl outline-none focus:border-[#d49b70]">
         </label>
         <label class="grid gap-1.5 text-xs font-semibold">Password
