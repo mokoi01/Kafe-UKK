@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "filament/filament": "5.*",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"
     },
@@ -50,7 +51,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -81,7 +83,9 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": ["[PKSA-cnr1-6g7k-bp3d,PKSA-wst7-5d23-qy5j,PKSA-r2v2-7j3d-th1m,PKSA-fwm5-nrzy-yd41,PKSA-nsry-m1tp-jzr9,PKSA-317j-243v-z7tc,PKSA-3rh1-zh9g-4mq5]"]
+            "ignore": [
+                "[PKSA-cnr1-6g7k-bp3d,PKSA-wst7-5d23-qy5j,PKSA-r2v2-7j3d-th1m,PKSA-fwm5-nrzy-yd41,PKSA-nsry-m1tp-jzr9,PKSA-317j-243v-z7tc,PKSA-3rh1-zh9g-4mq5]"
+            ]
         }
     },
     "minimum-stability": "stable",

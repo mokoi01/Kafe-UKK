@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 #[Table('bahan')]
 #[Fillable(['kode', 'nama_bahan', 'satuan_dasar', 'stok_saat_ini', 'batas_minimum', 'harga_terbaru', 'tanggal_update_harga'])]
@@ -13,6 +14,10 @@ class Bahan extends Model
     // Fungsi relasi
     public function resep() { return $this->hasMany(Resep::class); }
     public function stokMasuk() { return $this->hasMany(StokMasuk::class); }
+    protected function namaBahan(): Attribute
+{
+    return Attribute::set(fn (string $nilai) => trim($nilai));
+}
     
     // Fungsi tambahan
     public function isMenipis(): bool{
