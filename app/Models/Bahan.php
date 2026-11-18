@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('bahan')]
-#[Fillable(['nama_bahan', 'satuan_dasar', 'stok_saat_ini', 'batas_minimum', 'harga_terbaru', 'tanggal_update_harga'])]
+#[Fillable(['kode', 'nama_bahan', 'satuan_dasar', 'stok_saat_ini', 'batas_minimum', 'harga_terbaru', 'tanggal_update_harga'])]
 class Bahan extends Model
 {
     // Fungsi relasi

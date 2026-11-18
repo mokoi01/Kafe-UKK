@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 #[Table('menu')]
-#[Fillable(['nama_menu', 'kategori', 'gambar', 'harga_jual', 'is_aktif'])]
+#[Fillable(['kode', 'nama_menu', 'kategori', 'gambar', 'harga_jual', 'is_aktif'])]
 class Menu extends Model
 {
     // Fungsi relasi
