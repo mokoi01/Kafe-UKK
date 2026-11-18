@@ -35,8 +35,7 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        // Hanya kasir & manajer yang boleh masuk dashboard admin (pelanggan ditolak)
-        return in_array($this->role, ['kasir', 'manajer']);
+        return $panel->getId() === 'manajer' && $this->isManajer();
     }
 
     public function getFilamentName(): string
@@ -44,7 +43,18 @@ class User extends Authenticatable implements FilamentUser, HasName
         return (string) ($this->nama ?? $this->nomor_hp ?? 'User');
     }
 
-    public function isKasir(): bool { return $this->role === 'kasir'; }
-    public function isManajer(): bool { return $this->role === 'manajer'; }
-    public function isPelanggan(): bool { return $this->role === 'pelanggan'; }
+    public function isKasir(): bool
+    {
+        return $this->role === 'kasir';
+    }
+
+    public function isManajer(): bool
+    {
+        return $this->role === 'manajer';
+    }
+
+    public function isPelanggan(): bool
+    {
+        return $this->role === 'pelanggan';
+    }
 }

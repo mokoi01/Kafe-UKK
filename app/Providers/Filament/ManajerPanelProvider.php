@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Auth\ManajerProfile;
+use App\Filament\Widgets\StatistikManajer;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -25,7 +28,9 @@ class ManajerPanelProvider extends PanelProvider
             ->default()
             ->id('manajer')
             ->path('manajer')
-            ->login()
+            ->viteTheme('resources/css/filament/manajer/theme.css')
+            ->login(Login::class)
+            ->profile(ManajerProfile::class)
             ->brandName('Kedai Kopi Senja')
             ->font('Plus Jakarta Sans')
             ->sidebarCollapsibleOnDesktop()
@@ -38,7 +43,9 @@ class ManajerPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([])
+            ->widgets([
+                StatistikManajer::class,
+            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
