@@ -3,15 +3,13 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Menus\Pages\CreateMenu;
-use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Resources\Menus\Pages\ListMenus;
-use App\Filament\Resources\Menus\RelationManagers\ResepRelationManager;
+use App\Filament\Resources\Reseps\Pages\CreateResep;
+use App\Filament\Resources\Reseps\Pages\ListReseps;
 use App\Models\Bahan;
 use App\Models\Menu;
 use App\Models\Resep;
 use App\Models\User;
-use Filament\Actions\CreateAction;
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -43,7 +41,7 @@ class MenuResourceTest extends TestCase
         ]);
     }
 
-    public function test_manager_can_add_a_recipe_from_the_menu_relation_manager(): void
+    public function test_manager_can_create_and_list_a_recipe_from_its_own_resource(): void
     {
         $this->actingAs($this->createManager());
         $menu = Menu::create([
@@ -59,24 +57,59 @@ class MenuResourceTest extends TestCase
             'harga_terbaru' => 10,
         ]);
 
-        Livewire::test(EditMenu::class, ['record' => $menu->getKey()])
-            ->assertSeeLivewire(ResepRelationManager::class);
-
-        Livewire::test(ResepRelationManager::class, [
-            'ownerRecord' => $menu,
-            'pageClass' => EditMenu::class,
-        ])
-            ->callAction(TestAction::make(CreateAction::class)->table(), [
+        Livewire::test(CreateResep::class)
+            ->fillForm([
+                'menu_id' => $menu->getKey(),
                 'bahan_id' => $bahan->getKey(),
                 'takaran' => 150,
             ])
+            ->call('create')
             ->assertHasNoFormErrors();
 
+        $resep = Resep::query()->sole();
+
+        $this->assertSame($menu->getKey(), $resep->menu_id);
         $this->assertDatabaseHas('resep', [
             'menu_id' => $menu->getKey(),
             'bahan_id' => $bahan->getKey(),
             'takaran' => 150,
         ]);
+
+        Livewire::test(ListReseps::class)
+            ->assertCanSeeTableRecords([$resep]);
+    }
+
+    public function test_recipe_form_rejects_duplicate_menu_and_ingredient_pairs(): void
+    {
+        $this->actingAs($this->createManager());
+        $menu = Menu::create([
+            'nama_menu' => 'Kopi Susu',
+            'harga_jual' => 22000,
+            'is_aktif' => true,
+        ]);
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Susu',
+            'satuan_dasar' => 'ml',
+            'stok_saat_ini' => 300,
+            'batas_minimum' => 0,
+            'harga_terbaru' => 10,
+        ]);
+        Resep::create([
+            'menu_id' => $menu->getKey(),
+            'bahan_id' => $bahan->getKey(),
+            'takaran' => 150,
+        ]);
+
+        Livewire::test(CreateResep::class)
+            ->fillForm([
+                'menu_id' => $menu->getKey(),
+                'bahan_id' => $bahan->getKey(),
+                'takaran' => 200,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['bahan_id']);
+
+        $this->assertDatabaseCount('resep', 1);
     }
 
     public function test_menu_hpp_margin_and_availability_follow_current_recipe_and_stock(): void
