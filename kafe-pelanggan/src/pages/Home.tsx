@@ -22,10 +22,10 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { apiRequest } from '../services/api';
+import { ApiError, apiRequest } from '../services/api';
 
 interface MenuItem {
   id: number;
@@ -51,6 +51,30 @@ const Home: React.FC = (): React.JSX.Element => {
 
   const user = JSON.parse(localStorage.getItem('user') || '{}');
 
+  const handleAccessError = useCallback(
+    (err: unknown): boolean => {
+      if (!(err instanceof ApiError)) {
+        return false;
+      }
+
+      if (err.status === 401) {
+        localStorage.clear();
+        navigate('/auth', { replace: true });
+
+        return true;
+      }
+
+      if (err.code === 'password_change_required') {
+        navigate('/ganti-password', { replace: true });
+
+        return true;
+      }
+
+      return false;
+    },
+    [navigate],
+  );
+
   const refreshData = async (): Promise<void> => {
     try {
       const [menuRes, pesananRes] = await Promise.all([
@@ -60,16 +84,18 @@ const Home: React.FC = (): React.JSX.Element => {
       setMenus(menuRes.data);
       setRiwayat(pesananRes.data);
     } catch (err: unknown) {
-      if (err instanceof Error && err.message.includes('Unauthenticated')) {
-        localStorage.clear();
-        navigate('/auth', { replace: true });
-      }
+      handleAccessError(err);
     }
   };
 
   useEffect(() => {
-    if (!localStorage.getItem('token')) {
+    if (!localStorage.getItem('token') || user.role !== 'pelanggan') {
       navigate('/auth', { replace: true });
+      return;
+    }
+
+    if (user.must_change_password) {
+      navigate('/ganti-password', { replace: true });
       return;
     }
 
@@ -86,13 +112,8 @@ const Home: React.FC = (): React.JSX.Element => {
           setRiwayat(pesananRes.data);
         }
       } catch (err: unknown) {
-        if (
-          isMounted &&
-          err instanceof Error &&
-          err.message.includes('Unauthenticated')
-        ) {
-          localStorage.clear();
-          navigate('/auth', { replace: true });
+        if (isMounted) {
+          handleAccessError(err);
         }
       }
     };
@@ -102,7 +123,7 @@ const Home: React.FC = (): React.JSX.Element => {
     return (): void => {
       isMounted = false;
     };
-  }, [navigate]);
+  }, [handleAccessError, navigate, user.must_change_password, user.role]);
 
   const updateQty = (menuId: number, delta: number): void => {
     setCart((prev) => {
@@ -120,8 +141,10 @@ const Home: React.FC = (): React.JSX.Element => {
     const m = menus.find((item) => item.id === Number(id));
     return sum + (m ? m.harga_jual * qty : 0);
   }, 0);
-  const serviceCharge = Math.round(subtotal * 0.05);
-  const pajak = Math.round((subtotal + serviceCharge) * 0.1);
+  const roundMoney = (value: number): number =>
+    Math.round((value + Number.EPSILON) * 100) / 100;
+  const serviceCharge = roundMoney(subtotal * 0.05);
+  const pajak = roundMoney((subtotal + serviceCharge) * 0.1);
   const totalAkhir = subtotal + serviceCharge + pajak;
 
   const kirimPesanan = async (): Promise<void> => {

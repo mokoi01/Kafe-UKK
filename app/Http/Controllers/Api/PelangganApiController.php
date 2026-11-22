@@ -86,9 +86,6 @@ class PelangganApiController extends Controller
     public function buatPesanan(Request $request, PesananService $pesananService)
     {
         $user = $request->user();
-        if ($user->role !== 'pelanggan') {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
 
         $validated = $request->validate([
             'nomor_meja' => 'required|integer|min:1|max:10',
@@ -98,35 +95,18 @@ class PelangganApiController extends Controller
             'items.*.jumlah' => 'required|integer|min:1',
         ]);
 
-        // Aturan bisnis: Pelanggan maksimal punya 1 pesanan berstatus 'Baru'
-        $punyaPesananBaru = Pesanan::where('pelanggan_id', $user->id)
-            ->where('status', 'Baru')
-            ->exists();
+        $pesanan = $pesananService->buatPesanan(
+            $validated['items'],
+            (int) $validated['nomor_meja'],
+            $validated['metode_bayar'],
+            null,
+            (int) $user->getKey(),
+        );
 
-        if ($punyaPesananBaru) {
-            return response()->json([
-                'message' => 'Anda masih memiliki pesanan berstatus Baru. Tunggu diproses kasir sebelum memesan lagi.',
-            ], 422);
-        }
-
-        try {
-            // Sesuaikan pemanggilan method ini dengan nama method di PesananService milikmu
-            $pesanan = $pesananService->buatPesanan([
-                'pelanggan_id' => $user->id,
-                'nomor_meja' => $validated['nomor_meja'],
-                'metode_bayar' => $validated['metode_bayar'],
-                'items' => $validated['items'],
-            ]);
-
-            return response()->json([
-                'message' => 'Pesanan berhasil dibuat',
-                'data' => $pesanan->load('detail.menu:id,nama_menu'),
-            ], 201);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 422);
-        }
+        return response()->json([
+            'message' => 'Pesanan berhasil dibuat',
+            'data' => $pesanan->load('detail.menu:id,nama_menu'),
+        ], 201);
     }
 
     // 5. Riwayat & Pantau Status / Struk Pesanan Pelanggan Sendiri
@@ -160,6 +140,7 @@ class PelangganApiController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
+
         return response()->json(['message' => 'Logout berhasil']);
     }
 }

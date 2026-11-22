@@ -1,5 +1,16 @@
 export const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code?: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 export async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {},
@@ -26,9 +37,13 @@ export async function apiRequest<T = any>(
   if (!response.ok) {
     if (data.errors) {
       const messages = Object.values(data.errors).flat().join('\n');
-      throw new Error(messages);
+      throw new ApiError(messages, response.status, data.code);
     }
-    throw new Error(data.message || 'Terjadi kesalahan pada server.');
+    throw new ApiError(
+      data.message || 'Terjadi kesalahan pada server.',
+      response.status,
+      data.code,
+    );
   }
 
   return data as T;

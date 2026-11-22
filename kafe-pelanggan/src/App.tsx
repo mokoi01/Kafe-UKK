@@ -20,23 +20,88 @@ import '@ionic/react/css/display.css';
 
 setupIonicReact();
 
+interface StoredUser {
+  role?: string;
+  must_change_password?: boolean;
+}
+
+function readStoredUser(): StoredUser | null {
+  const serializedUser = localStorage.getItem('user');
+
+  if (!serializedUser) {
+    return null;
+  }
+
+  try {
+    const user: unknown = JSON.parse(serializedUser);
+
+    if (typeof user !== 'object' || user === null) {
+      return null;
+    }
+
+    return {
+      role: 'role' in user && typeof user.role === 'string' ? user.role : undefined,
+      must_change_password: 'must_change_password' in user && user.must_change_password === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export const RequireCustomer: React.FC<{
+  children: React.ReactNode;
+  allowPasswordChange?: boolean;
+}> = ({ children, allowPasswordChange = false }): React.JSX.Element => {
+  const user = readStoredUser();
+
+  if (!localStorage.getItem('token') || user?.role !== 'pelanggan') {
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (user.must_change_password && !allowPasswordChange) {
+    return <Navigate to="/ganti-password" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+function getInitialPath(): string {
+  if (!localStorage.getItem('token')) {
+    return '/auth';
+  }
+
+  const user = readStoredUser();
+
+  if (user?.role !== 'pelanggan') {
+    return '/auth';
+  }
+
+  return user.must_change_password ? '/ganti-password' : '/home';
+}
+
 const App: React.FC = (): React.JSX.Element => (
   <IonApp>
     <IonReactRouter>
       <IonRouterOutlet>
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/ganti-password" element={<GantiPasswordPage />} />
           <Route
-            path="/"
+            path="/home"
             element={
-              <Navigate
-                to={localStorage.getItem('token') ? '/home' : '/auth'}
-                replace
-              />
+              <RequireCustomer>
+                <Home />
+              </RequireCustomer>
             }
           />
+          <Route
+            path="/ganti-password"
+            element={
+              <RequireCustomer allowPasswordChange>
+                <GantiPasswordPage />
+              </RequireCustomer>
+            }
+          />
+          <Route path="/" element={<Navigate to={getInitialPath()} replace />} />
         </Routes>
       </IonRouterOutlet>
     </IonReactRouter>
