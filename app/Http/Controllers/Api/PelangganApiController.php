@@ -120,7 +120,7 @@ class PelangganApiController extends Controller
 
             return response()->json([
                 'message' => 'Pesanan berhasil dibuat',
-                'data' => $pesanan->load('detailPesanan.menu'),
+                'data' => $pesanan->load('detail.menu:id,nama_menu'),
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
@@ -132,7 +132,7 @@ class PelangganApiController extends Controller
     // 5. Riwayat & Pantau Status / Struk Pesanan Pelanggan Sendiri
     public function riwayatPesanan(Request $request)
     {
-        $pesanan = Pesanan::with('detailPesanan.menu:id,nama_menu')
+        $pesanan = Pesanan::with('detail.menu:id,nama_menu')
             ->where('pelanggan_id', $request->user()->id)
             ->latest()
             ->get();
