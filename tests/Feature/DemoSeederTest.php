@@ -6,7 +6,7 @@ use App\Models\Bahan;
 use App\Models\Menu;
 use App\Models\Resep;
 use App\Models\User;
-use Database\Seeders\DemoSeeder;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -15,14 +15,14 @@ class DemoSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_demo_seeder_is_idempotent_and_creates_default_test_accounts(): void
+    public function test_database_seeder_creates_only_default_accounts_and_is_idempotent(): void
     {
-        $this->seed(DemoSeeder::class);
-        $this->seed(DemoSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(300.0, (float) Bahan::query()->where('nama_bahan', 'Susu UHT')->sole()->stok_saat_ini);
-        $this->assertSame(6, Bahan::query()->count());
         $this->assertSame(3, User::query()->count());
+        $this->assertDatabaseCount('bahan', 0);
+        $this->assertDatabaseCount('menu', 0);
 
         foreach ([
             ['081200000001', 'kasir'],
@@ -36,7 +36,7 @@ class DemoSeederTest extends TestCase
         }
     }
 
-    public function test_demo_seeder_renames_existing_milk_without_breaking_recipe_links(): void
+    public function test_database_seeder_does_not_overwrite_existing_inventory(): void
     {
         $bahan = Bahan::create([
             'nama_bahan' => 'Susu segar',
@@ -56,10 +56,11 @@ class DemoSeederTest extends TestCase
             'takaran' => 150,
         ]);
 
-        $this->seed(DemoSeeder::class);
+        $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame('Susu UHT', $bahan->fresh()->nama_bahan);
+        $this->assertSame('Susu segar', $bahan->fresh()->nama_bahan);
         $this->assertSame($bahan->getKey(), $resep->fresh()->bahan_id);
-        $this->assertSame(300.0, (float) $bahan->fresh()->stok_saat_ini);
+        $this->assertSame(5000.0, (float) $bahan->fresh()->stok_saat_ini);
+        $this->assertSame(3, User::query()->count());
     }
 }

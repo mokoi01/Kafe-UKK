@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['kode', 'nama_menu', 'kategori', 'gambar', 'harga_jual', 'is_aktif'])]
 class Menu extends Model
 {
+    protected $attributes = [
+        'status_ketersediaan' => 'Belum ada resep',
+    ];
+
     public function resep(): HasMany
     {
         return $this->hasMany(Resep::class);
@@ -77,15 +81,6 @@ class Menu extends Model
             fn (): float => (float) $this->harga_jual > 0
                 ? ($this->margin_rp / (float) $this->harga_jual) * 100
                 : 0
-        );
-    }
-
-    protected function statusKetersediaan(): Attribute
-    {
-        return Attribute::get(
-            fn (): string => ! $this->hasResep()
-                ? 'Belum ada resep'
-                : ($this->isHabis() ? 'Habis' : 'Tersedia')
         );
     }
 }

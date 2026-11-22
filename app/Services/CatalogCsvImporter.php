@@ -135,11 +135,13 @@ class CatalogCsvImporter
         foreach ($rows as $row) {
             $name = $this->requiredValue($row, ['nama_bahan', 'nama'], 'nama bahan');
             $unit = $this->normalizeUnit($this->requiredValue($row, ['satuan_dasar', 'satuan', 'unit'], 'satuan'));
-            $stock = $this->numberValue($row, ['stok_saat_ini', 'stok', 'jumlah'], 'stok');
+            $stockColumns = ['stok_saat_ini', 'stok_awal', 'stok', 'jumlah'];
+            $stockValue = $this->value($row, $stockColumns);
+            $stock = $stockValue === '' ? null : $this->numberValue($row, $stockColumns, 'stok');
             $price = $this->numberValue($row, ['harga_terbaru', 'harga_per_satuan', 'harga'], 'harga');
             $code = $this->value($row, ['kode']);
 
-            if ($stock < 0 || $price < 0) {
+            if (($stock !== null && $stock < 0) || $price < 0) {
                 throw $this->invalidRow($row, 'Stok dan harga bahan tidak boleh negatif.');
             }
 
@@ -153,7 +155,9 @@ class CatalogCsvImporter
                 'kode' => filled($code) ? $code : $existing?->kode,
                 'nama_bahan' => $name,
                 'satuan_dasar' => $unit['base'],
-                'stok_saat_ini' => round($stock * $unit['factor'], 4),
+                'stok_saat_ini' => $stock === null
+                    ? (float) ($existing?->stok_saat_ini ?? 0)
+                    : round($stock * $unit['factor'], 4),
                 'batas_minimum' => 0,
                 'harga_terbaru' => round($price / $unit['factor'], 4),
                 'tanggal_update_harga' => $this->updatedAt($row),

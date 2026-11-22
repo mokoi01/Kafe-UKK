@@ -7,8 +7,8 @@ use Throwable;
 
 class SupplierUnavailableException extends RuntimeException
 {
-    public function __construct(?Throwable $previous = null)
+    public function __construct(string $message = 'Layanan supplier tidak tersedia.', ?Throwable $previous = null)
     {
-        parent::__construct('Layanan supplier tidak tersedia.', previous: $previous);
+        parent::__construct($message, previous: $previous);
     }
 }

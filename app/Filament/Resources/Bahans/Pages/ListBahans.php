@@ -59,10 +59,10 @@ class ListBahans extends ListRecords
                 ->action(function (SupplierSyncService $supplierSyncService): void {
                     try {
                         $result = $supplierSyncService->syncPrices();
-                    } catch (SupplierUnavailableException) {
+                    } catch (SupplierUnavailableException $exception) {
                         Notification::make()
                             ->title('Layanan supplier sedang tidak tersedia')
-                            ->body('Harga dan tanggal pembaruan terakhir tetap digunakan.')
+                            ->body($exception->getMessage().' Harga dan tanggal pembaruan terakhir tetap digunakan.')
                             ->warning()
                             ->send();
 

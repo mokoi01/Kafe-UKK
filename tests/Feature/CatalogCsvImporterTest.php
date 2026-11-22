@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Bahan;
 use App\Models\Menu;
 use App\Models\Resep;
+use App\Services\CatalogCsvImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -49,6 +50,61 @@ class CatalogCsvImporterTest extends TestCase
         $this->assertSame(1, Resep::query()->count());
         $this->assertSame(150.0, (float) Resep::query()->sole()->takaran);
         $this->assertSame($menu->getKey(), Resep::query()->sole()->menu_id);
+        $this->assertSame('Tersedia', $menu->fresh()->status_ketersediaan);
+    }
+
+    public function test_bahan_csv_keeps_existing_stock_and_defaults_new_stock_to_zero_when_stock_is_blank_or_missing(): void
+    {
+        Storage::fake('local');
+        $existing = Bahan::create([
+            'nama_bahan' => 'Susu UHT',
+            'satuan_dasar' => 'ml',
+            'stok_saat_ini' => 42,
+            'batas_minimum' => 0,
+            'harga_terbaru' => 10,
+        ]);
+        $path = Storage::disk('local')->path('bahan-stok-kosong.csv');
+        Storage::disk('local')->put('bahan-stok-kosong.csv', implode(PHP_EOL, [
+            'nama_bahan,satuan,stok,harga',
+            'Susu UHT,ml,,12',
+            'Gula,kg,,20000',
+        ]));
+
+        $importer = new CatalogCsvImporter;
+        $count = $importer->importBahanFile($path);
+        $missingStockPath = Storage::disk('local')->path('bahan-tanpa-kolom-stok.csv');
+        Storage::disk('local')->put('bahan-tanpa-kolom-stok.csv', implode(PHP_EOL, [
+            'nama_bahan,satuan,harga',
+            'Kakao,g,10',
+        ]));
+        $missingStockCount = $importer->importBahanFile($missingStockPath);
+
+        $this->assertSame(2, $count);
+        $this->assertSame(1, $missingStockCount);
+        $this->assertSame(42.0, (float) $existing->fresh()->stok_saat_ini);
+        $this->assertSame(0.0, (float) Bahan::query()->where('nama_bahan', 'Gula')->sole()->stok_saat_ini);
+        $this->assertSame(0.0, (float) Bahan::query()->where('nama_bahan', 'Kakao')->sole()->stok_saat_ini);
+    }
+
+    public function test_bahan_csv_imports_stok_awal_and_converts_stock_and_price_to_base_units(): void
+    {
+        Storage::fake('local');
+        $path = Storage::disk('local')->path('bahan-stok-awal.csv');
+        Storage::disk('local')->put('bahan-stok-awal.csv', implode(PHP_EOL, [
+            'kode,nama_bahan,stok_awal,satuan,harga_per_satuan',
+            'BHN-001,Biji kopi arabika,5,kg,180000',
+            'BHN-003,Susu UHT,20,liter,18000',
+        ]));
+
+        (new CatalogCsvImporter)->importBahanFile($path);
+
+        $bijiKopi = Bahan::query()->where('kode', 'BHN-001')->sole();
+        $susu = Bahan::query()->where('kode', 'BHN-003')->sole();
+
+        $this->assertSame(5000.0, (float) $bijiKopi->stok_saat_ini);
+        $this->assertSame(180.0, (float) $bijiKopi->harga_terbaru);
+        $this->assertSame(20000.0, (float) $susu->stok_saat_ini);
+        $this->assertSame(18.0, (float) $susu->harga_terbaru);
     }
 
     public function test_invalid_csv_rolls_back_the_entire_import(): void

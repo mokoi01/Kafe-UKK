@@ -38,6 +38,7 @@ class MenuResourceTest extends TestCase
             'nama_menu' => 'Latte Senja',
             'harga_jual' => 25000,
             'is_aktif' => true,
+            'status_ketersediaan' => 'Belum ada resep',
         ]);
     }
 
@@ -150,6 +151,10 @@ class MenuResourceTest extends TestCase
         $this->assertSame(6750.0, $menu->margin_rp);
         $this->assertSame(67.5, $menu->margin_persen);
         $this->assertSame('Tersedia', $menu->status_ketersediaan);
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Tersedia',
+        ]);
 
         $bijiKopi->update(['harga_terbaru' => 2200]);
         $susu->update(['stok_saat_ini' => 0.2499]);
@@ -157,10 +162,67 @@ class MenuResourceTest extends TestCase
         $menu = $menu->fresh();
         $this->assertSame(3550.0, $menu->hpp);
         $this->assertSame('Habis', $menu->status_ketersediaan);
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Habis',
+        ]);
 
         Livewire::test(ListMenus::class)
             ->assertTableColumnStateSet('hpp', 3550.0, record: $menu)
             ->assertTableColumnStateSet('status_ketersediaan', 'Habis', record: $menu);
+    }
+
+    public function test_persisted_menu_availability_updates_when_the_last_recipe_is_removed(): void
+    {
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Biji kopi',
+            'satuan_dasar' => 'g',
+            'stok_saat_ini' => 10,
+            'batas_minimum' => 0,
+            'harga_terbaru' => 2000,
+        ]);
+        $menu = Menu::create([
+            'nama_menu' => 'Espresso',
+            'harga_jual' => 10000,
+            'is_aktif' => true,
+        ]);
+
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Belum ada resep',
+        ]);
+
+        $resep = Resep::create([
+            'menu_id' => $menu->getKey(),
+            'bahan_id' => $bahan->getKey(),
+            'takaran' => 5,
+        ]);
+
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Tersedia',
+        ]);
+
+        $bahan->kurangiStok(6);
+
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Habis',
+        ]);
+
+        $bahan->tambahStok(2);
+
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Tersedia',
+        ]);
+
+        $resep->delete();
+
+        $this->assertDatabaseHas('menu', [
+            'id' => $menu->getKey(),
+            'status_ketersediaan' => 'Belum ada resep',
+        ]);
     }
 
     public function test_margin_percentage_is_zero_when_sale_price_is_zero(): void
