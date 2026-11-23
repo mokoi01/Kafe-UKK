@@ -21,7 +21,7 @@ class StafSeeder extends Seeder
 
         User::updateOrCreate(
             ['nomor_hp' => '081200000003'],
-            ['nama' => 'Kendra', 'password' => 'password123', 'role' => 'pelanggan']
+            ['nama' => 'Anton', 'password' => 'password123', 'role' => 'pelanggan']
         );
     }
 }

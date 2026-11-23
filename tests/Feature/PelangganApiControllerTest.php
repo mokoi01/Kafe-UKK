@@ -255,6 +255,17 @@ class PelangganApiControllerTest extends TestCase
         $this->assertDatabaseCount('pesanan', 0);
     }
 
+    public function test_cors_allows_the_capacitor_android_origin(): void
+    {
+        $this->withHeaders([
+            'Origin' => 'https://localhost',
+            'Access-Control-Request-Method' => 'GET',
+            'Access-Control-Request-Headers' => 'authorization,content-type',
+        ])->options('/api/menu')
+            ->assertNoContent()
+            ->assertHeader('Access-Control-Allow-Origin', 'https://localhost');
+    }
+
     private function createUser(string $role, string $phoneNumber, bool $mustChangePassword = false): User
     {
         return User::create([

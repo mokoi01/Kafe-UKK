@@ -1,4 +1,12 @@
-export const API_BASE_URL = 'http://127.0.0.1:8000/api';
+import { Capacitor } from '@capacitor/core';
+
+const defaultApiBaseUrl =
+  Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
+    ? 'http://10.0.2.2:8000/api'
+    : 'http://127.0.0.1:8000/api';
+
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? defaultApiBaseUrl;
 
 export class ApiError extends Error {
   constructor(

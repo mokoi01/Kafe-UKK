@@ -23,6 +23,7 @@ return [
         'http://localhost:5173',
         'http://localhost:8100',
         'http://localhost',
+        'https://localhost',
     ],
 
     'allowed_origins_patterns' => [],
