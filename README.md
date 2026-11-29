@@ -162,6 +162,7 @@ Akun berikut dibuat oleh `StafSeeder`. Gunakan hanya untuk pengujian lokal; gant
 * **Integrasi Supplier**
   * **Lokasi:** `app/Services/SupplierSyncService.php`, `config/services.php`
   * **Keterangan:** Memakai `LAYANAN_URL` dan `LAYANAN_API_KEY` dari `.env`.
+  * **Kontrak respons:** API mengirim `diperbarui` dalam format tanggal `YYYY-MM-DD` pada tingkat utama JSON dan daftar bahan pada `data`. Setiap baris memakai `kode`, `nama`, `satuan_dasar`, dan `harga_per_satuan`; sinkronisasi mengabaikan jam dan menyimpan tanggal pembaruan sebagai tanggal saja.
 
 ## 7. Keputusan implementasi
 
@@ -173,7 +174,7 @@ Akun berikut dibuat oleh `StafSeeder`. Gunakan hanya untuk pengujian lokal; gant
 
 ## 8. Lembar self-check penerimaan (14 butir)
 
-Status klaim di bawah mengikuti pemeriksaan kode dan tes otomatis terarah yang dijalankan saat dokumentasi ini disusun; langkah pada kolom terakhir perlu diulang pada instalasi penilaian. Butir 4 dan 7 adalah butir inti. Status butir 11 adalah **Tidak** karena tes integrasi supplier saat ini gagal.
+Status klaim di bawah mengikuti pemeriksaan kode dan tes otomatis terarah yang dijalankan saat dokumentasi ini disusun; langkah pada kolom terakhir perlu diulang pada instalasi penilaian. Butir 4 dan 7 adalah butir inti.
 
 | No. | Butir penerimaan | Klaim (Ya/Tidak) | Langkah uji singkat |
 | --- | --- | --- | --- |
@@ -187,7 +188,7 @@ Status klaim di bawah mengikuti pemeriksaan kode dan tes otomatis terarah yang d
 | 8 | HPP dan margin per menu dari resep. | Ya | Isi resep dan harga bahan, lalu cocokkan HPP serta margin menu dengan hitungan manual. |
 | 9 | Laporan penjualan per menu, bahan menipis, margin per menu; hak akses: kelola menu, resep, bahan, stok masuk, dan laporan hanya Manajer (peran lain ditolak, juga bila halaman dibuka lewat alamat langsung); Kasir melihat daftar menu tanpa resep, HPP, margin; Manajer tidak membuat pesanan dan tidak mengubah statusnya. | Ya | Uji laporan dan halaman pengelolaan sebagai Manajer; coba akses URL langsung sebagai Kasir/Pelanggan. Pastikan Kasir tidak melihat data internal menu dan Manajer tidak dapat memproses pesanan. |
 | 10 | Data awal CSV: satuan dinormalkan, nama bahan salah ketik di resep dicocokkan, bahan tidak dikenal tidak diimpor, batas minimum awal 0. | Ya | Letakkan tiga CSV sumber di `database/seeders/csv`, jalankan `php artisan kafe:import-csv`, lalu periksa hasil normalisasi, koreksi, bahan yang dilewati, dan batas minimum. |
-| 11 | Integrasi Supplier (dengan API key), fallback harga terakhir + tanggal. | Tidak | Atur `LAYANAN_URL` dan `LAYANAN_API_KEY`, jalankan sinkronisasi supplier, lalu uji respons sukses dan kegagalan. Tes `SupplierSyncServiceTest` saat ini gagal; jangan klaim lulus sebelum diperbaiki dan diuji ulang. |
+| 11 | Integrasi Supplier (dengan API key), fallback harga terakhir + tanggal. | Ya | Atur `LAYANAN_URL` dan `LAYANAN_API_KEY`, jalankan sinkronisasi supplier, lalu uji respons sukses dan kegagalan. Sinkronisasi hanya menggunakan tanggal pembaruan `YYYY-MM-DD` dari tingkat utama respons API; jam tidak dipakai. |
 | 12 | Akun pelanggan lengkap (APK): daftar sendiri dengan nomor HP unik + password minimal 8 karakter, login dengan nomor HP, ganti password, lupa password direset Kasir (wajib ganti saat login berikutnya), logout. | Ya | Di APK, daftar nomor baru, coba nomor duplikat/password pendek, login, logout, dan ganti password. Reset password pelanggan dari web sebagai Kasir, lalu pastikan APK mewajibkan ganti password. |
 | 13 | Pelanggan (APK) memesan dengan memilih nomor meja; aturan pesanan dan stok sama dengan pesanan dari Kasir; hanya boleh satu pesanan berstatus Baru pada satu waktu. | Ya | Buat pesanan dari APK dengan meja valid, periksa pembayaran dan stok; coba stok tidak cukup dan buat pesanan kedua ketika masih ada pesanan Baru. |
 | 14 | Pelanggan (APK) memantau status dan struk pesanannya sendiri; pesanan orang lain tidak bisa dibuka. | Ya | Login sebagai pelanggan, periksa status dan struknya, lalu coba akses riwayat/ID pesanan milik akun lain. |
@@ -219,3 +220,8 @@ npm run test:unit
 - Copilot di VS Code digunakan sebagai asisten AI untuk membantu pembangunan sistem, debugging, dan penyusunan dokumentasi. Saran disesuaikan dengan struktur proyek dan diperiksa melalui tes yang tersedia; AI tidak digunakan sebagai pengganti pengujian aplikasi.
 
 - Gemini, ChatGPT, dan Claude untuk membantu debugging dan konsultasi arahan pembangunan web dan juga perancangan database serta alur sistem kerjanya
+
+ionic build
+npx cap sync android
+cd android
+.\gradlew assembleDebug

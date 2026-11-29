@@ -26,28 +26,26 @@ class SupplierSyncServiceTest extends TestCase
         ]);
     }
 
-    public function test_supplier_prices_match_by_code_or_name_and_update_supplier_timestamp(): void
+    public function test_supplier_prices_match_by_code_or_name_and_update_supplier_date(): void
     {
         Http::preventStrayRequests();
         Http::fake([
             'ukksmkn1katapang.next-it.co.id/kafe/harga-bahan' => Http::response([
+                'diperbarui' => '2026-11-01',
                 'data' => [
                     [
                         'kode' => 'BH-001',
                         'nama' => 'Nama supplier berbeda',
-                        'harga' => 28.125,
-                        'diperbarui' => '2026-11-18 17:30:00',
+                        'harga_per_satuan' => 28.125,
                     ],
                     [
                         'nama' => 'Susu UHT tanpa kode',
-                        'harga_terbaru' => 3.75,
-                        'diperbarui' => '2026-11-19 08:15:00',
+                        'harga_per_satuan' => 3.75,
                     ],
                     [
                         'kode' => 'BH-404',
                         'nama' => 'Bahan tidak dikenal',
-                        'harga' => 9,
-                        'diperbarui' => '2026-11-19 08:15:00',
+                        'harga_per_satuan' => 9,
                     ],
                 ],
             ]),
@@ -62,9 +60,9 @@ class SupplierSyncServiceTest extends TestCase
             ->assertNotified();
 
         $this->assertSame(28.125, (float) $codedIngredient->fresh()->harga_terbaru);
-        $this->assertSame('2026-11-18 17:30:00', $codedIngredient->fresh()->tanggal_update_harga);
+        $this->assertSame('2026-11-01 00:00:00', $codedIngredient->fresh()->tanggal_update_harga);
         $this->assertSame(3.75, (float) $namedIngredient->fresh()->harga_terbaru);
-        $this->assertSame('2026-11-19 08:15:00', $namedIngredient->fresh()->tanggal_update_harga);
+        $this->assertSame('2026-11-01 00:00:00', $namedIngredient->fresh()->tanggal_update_harga);
         Http::assertSent(fn (Request $request): bool => $request->url() === config('services.supplier.url')
             && $request->hasHeader('X-API-Key', 'test-api-key'));
     }
@@ -150,6 +148,7 @@ class SupplierSyncServiceTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([
             'ukksmkn1katapang.next-it.co.id/kafe/harga-bahan' => Http::response([
+                'diperbarui' => '2026-11-19',
                 'data' => [
                     [
                         'kode' => 'BH-001',

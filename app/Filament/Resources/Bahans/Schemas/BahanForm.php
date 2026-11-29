@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Bahans\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -47,8 +47,9 @@ class BahanForm
                     ->step(0.0001)
                     ->default(0)
                     ->required(),
-                DateTimePicker::make('tanggal_update_harga')
-                    ->label('Tanggal update harga'),
+                DatePicker::make('tanggal_update_harga')
+                    ->label('Tanggal update harga')
+                    ->native(false),
             ]);
     }
 }

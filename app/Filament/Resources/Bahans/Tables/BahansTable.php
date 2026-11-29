@@ -39,7 +39,7 @@ class BahansTable
                     ->formatStateUsing(fn (mixed $state): string => 'Rp '.number_format((float) $state, 4, ',', '.')),
                 TextColumn::make('tanggal_update_harga')
                     ->label('Update harga')
-                    ->dateTime('d/m/Y H:i')
+                    ->date('d/m/Y')
                     ->placeholder('-'),
             ])
             ->filters([])
